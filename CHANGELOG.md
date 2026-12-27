@@ -2,7 +2,24 @@
 
 All notable changes to SlashLoot. Dates are YYYY-MM-DD.
 
-## 0.6.0 — Unreleased
+## 0.6.1 — 2026-12-26
+
+**Minecraft 26.4 and 26.4.1 support, on Fabric and NeoForge.** No gameplay changes.
+
+- **New: Minecraft 26.4 and 26.4.1.** One file per loader covers both: `slashloot-0.6.1+mc26.4-fabric.jar`
+  (needs Fabric API 0.169.4+26.4 or later) and `slashloot-0.6.1+mc26.4-neoforge.jar`.
+- **The NeoForge 26.4 file is marked beta**, because NeoForge 26.4 itself has no stable release
+  yet. SlashLoot runs correctly on it; the file moves to release once stable NeoForge 26.4 lands.
+- Every other file is rebuilt unchanged at 0.6.1. 27 files in all: 14 Fabric, 12 NeoForge, 1 Forge.
+- For builders: 26.4 is a new quarantined composite under `versions/26.4/` (Gradle 9.9.4, Loom
+  1.20.2, ModDevGradle 2.0.152, JDK 25), built by `./gradlew build264` and part of `buildAll`.
+  26.4 removed `Commands.LEVEL_GAMEMASTERS`; the `/slashloot` permission check on 1.21.11 and later
+  now builds its own `PermissionCheck` from `Permissions.COMMANDS_GAMEMASTER`. 26.4 also refuses
+  bare Brigadier argument types when commands register, which stopped the server loading; the
+  `/slashloot import` path argument now goes through a new `args` compat seam (`args-brigadier` up
+  to 26.3, `args-serializable` from 26.4).
+
+## 0.6.0 — 2026-11-10
 
 - **New: per-player decorated pots** (Minecraft 1.20.5 and later). The loot pots in trial chambers
   now work like SlashLoot's chests: every player gets their own loot. Hit a pot (or right-click it
@@ -23,15 +40,6 @@ All notable changes to SlashLoot. Dates are YYYY-MM-DD.
   Suspicious sand and gravel and item frames aren't carried over; the dry run counts them separately.
   `/slashloot import status` shows what is still waiting; `/slashloot import discard` drops it.
 - Minecraft 1.20.1 files (Fabric and Forge) are unchanged: 1.20.1 pots never hold loot.
-- **New: Minecraft 26.4 and 26.4.1**, on Fabric (needs Fabric API 0.169.4+26.4 or later) and
-  NeoForge. The NeoForge file is marked beta because NeoForge 26.4 itself has no stable release yet.
-- For builders: 26.4 is a new quarantined composite under `versions/26.4/` (Gradle 9.9.4, Loom
-  1.20.2, ModDevGradle 2.0.152, JDK 25), built by `./gradlew build264` and part of `buildAll`.
-  26.4 removed `Commands.LEVEL_GAMEMASTERS`; the `/slashloot` permission check on 1.21.11 and later
-  now builds its own `PermissionCheck` from `Permissions.COMMANDS_GAMEMASTER`.
-  26.4 also refuses bare Brigadier argument types when commands register, which stopped the server
-  loading; the `/slashloot import` path argument now goes through a new `args` compat seam
-  (`args-brigadier` up to 26.3, `args-serializable` from 26.4).
 
 ## 0.5.3 — 2026-11-01
 
