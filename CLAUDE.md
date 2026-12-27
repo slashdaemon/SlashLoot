@@ -338,6 +338,15 @@ from `Handling`/`unpackLootTable`. Converting the old mod's blocks back to vanil
   seam for the data-version accessor.
 - **Prune skips unloaded chunks.** Entries for containers destroyed in chunks that never load again are not reclaimed; they are cheap and get dropped on the next pass that finds the chunk loaded.
 
+## Publishing
+
+Order: GitHub release (all 27 jars, tag `v<ver>`) → Modrinth (`scripts/publish-modrinth.py`) →
+CurseForge. **CurseForge only from `.github/workflows/publish-curseforge.yml` on a GitHub-hosted
+runner** (owner's rule, every repo): it downloads the jars from the tag's GitHub release and uses the
+`CURSEFORGE_TOKEN` repo secret. Dispatch with `dry_run=true` first. Never re-upload a jar CurseForge
+already has, under any name; retry only the missing bands. Release notes are the version's
+`CHANGELOG.md` section on both stores.
+
 ## Repository
 
 `slashdaemon/SlashLoot`. No `Co-Authored-By: Claude` trailer on commits. Not part of the TBA modpack — it is a server-side addon (singleplayer/LAN load it client-side).

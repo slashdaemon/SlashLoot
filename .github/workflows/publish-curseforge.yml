@@ -1,0 +1,81 @@
+name: Publish CurseForge
+
+# Runs scripts/publish-curseforge.py on a GITHUB-HOSTED runner. Keep it there: never the owner's PC,
+# never the archbox fleet runner (owner's rule, 2026-12-07, every repo that uploads to CurseForge):
+# the home uplink misses CurseForge's upload windows.
+#
+# File names are the plain jar names, as on Modrinth and GitHub. NEVER re-upload a jar CurseForge
+# already has, under any name: it is rejected as a duplicate, and a rejection can cost the project
+# its moderation whitelist. To retry part of a release, pass only the missing bands.
+#
+# The jars come from the tag's GitHub release, so that release must hold all 27 jars first (order:
+# GitHub -> Modrinth -> CurseForge). The script and the notes file come from the dispatched branch;
+# the notes must be the owner-approved text.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Mod version; the v<version> GitHub release must hold every jar"
+        required: true
+      changelog:
+        description: "Release notes file; CHANGELOG.md publishes that version's section"
+        default: "CHANGELOG.md"
+      bands:
+        description: "Comma-separated bands to publish (blank = every band)"
+        default: ""
+      loaders:
+        description: "Comma-separated loaders: fabric, neoforge, forge (blank = all)"
+        default: ""
+      dry_run:
+        description: "Print CurseForge metadata only"
+        type: boolean
+        default: true
+
+concurrency:
+  group: publish-curseforge
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest   # never the fleet runner: see the header
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    env:
+      V: ${{ inputs.version }}
+      NOTES: ${{ inputs.changelog }}
+      BANDS: ${{ inputs.bands }}
+      LOADERS: ${{ inputs.loaders }}
+      DRY: ${{ inputs.dry_run && '--dry-run' || '' }}
+      CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install requests markdown
+
+      - name: Download the release jars
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p build/release
+          gh release download "v$V" --repo "$GITHUB_REPOSITORY" --pattern '*.jar' --dir build/release
+          echo "jars: $(ls build/release/*.jar | wc -l)"
+
+      - name: Verify the jars
+        run: |
+          n=$(ls build/release/slashloot-$V+mc*.jar | wc -l)
+          echo "slashloot $V jars: $n"
+          [ "$n" -eq 27 ] || { echo "expected 27 jars"; exit 1; }
+
+      - name: Publish
+        run: |
+          set -u
+          ARGS=(--project-id 1552991 --version "$V" --changelog-file "$NOTES")
+          [ -n "$BANDS" ] && ARGS+=(--bands "$BANDS")
+          [ -n "$LOADERS" ] && ARGS+=(--loaders "$LOADERS")
+          python scripts/publish-curseforge.py "${ARGS[@]}" $DRY
