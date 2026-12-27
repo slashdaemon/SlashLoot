@@ -34,7 +34,7 @@ builds for 21.6 / 21.7 / 21.9 — MC 1.21.6–1.21.8 and 1.21.9–1.21.10 are co
 21.10 builds instead.
 
 The 26.1, 26.2, 26.3 and 26.4 bands are quarantined builds with their own Gradle wrapper, JDK 25, and
-Loom (Gradle 9.4 + Loom 1.15.5 for 26.1/26.2, Gradle 9.6 + Loom 1.17.21 for 26.3, Gradle 9.9 +
+Loom (Gradle 9.4 + Loom 1.15.5 for 26.1, Gradle 9.6 + Loom 1.17.21 for 26.2/26.3, Gradle 9.9 +
 Loom 1.20.2 for 26.4), because Mojang
 ships 26.x unobfuscated.
 

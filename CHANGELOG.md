@@ -18,6 +18,9 @@ All notable changes to SlashLoot. Dates are YYYY-MM-DD.
   bare Brigadier argument types when commands register, which stopped the server loading; the
   `/slashloot import` path argument now goes through a new `args` compat seam (`args-brigadier` up
   to 26.3, `args-serializable` from 26.4).
+- For builders: the 26.2 composite moves to Gradle 9.6.1, Loom 1.17.21 and ModDevGradle 2.0.147,
+  as 26.3. Mojang's 26.2 metadata now lists a Mojang build of `lwjgl-freetype`, which Loom 1.15.5
+  only looks for on Maven Central, so 26.2 no longer built.
 
 ## 0.6.0 — 2026-11-10
 

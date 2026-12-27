@@ -1,7 +1,7 @@
 // Quarantined Band J composite (MC 26.2.x "Chaos Cubed"), one subproject per loader.
 // Forked from versions/26.1.2/ — same shared tree, same variant selection.
 //
-// Runs under its own Gradle 9.4 wrapper and JDK 25 because Loom 1.15.5 is incompatible with the
+// Runs under its own Gradle 9.6 wrapper and JDK 25 because Loom 1.17.21 is incompatible with the
 // parent composite's Loom 1.13.6. The parent shells out to this build via its `build26` task; it is
 // NOT included as a subproject.
 //
@@ -11,8 +11,8 @@
 
 plugins {
     id "java"
-    id "net.fabricmc.fabric-loom" version "1.15.5" apply false
-    id "net.neoforged.moddev" version "2.0.144" apply false
+    id "net.fabricmc.fabric-loom" version "1.17.21" apply false
+    id "net.neoforged.moddev" version "2.0.147" apply false
 }
 
 allprojects {
