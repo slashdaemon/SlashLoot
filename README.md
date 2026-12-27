@@ -23,7 +23,7 @@ Architecture deep-dive: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
 ## Supported versions
 
-25 JARs — 13 Fabric, 11 NeoForge, 1 Forge. Pick the one matching your server's Minecraft version
+27 JARs — 14 Fabric, 12 NeoForge, 1 Forge. Pick the one matching your server's Minecraft version
 **and loader**. Files are named `slashloot-<version>+mc<band>-<loader>.jar`.
 
 **Forge is 1.20.1 only**, the modpack LTS line. The same `-forge` JAR also runs on NeoForge 1.20.1
@@ -33,8 +33,9 @@ NeoForge coverage differs slightly from Fabric: NeoForge has no 1.20.5 line of i
 builds for 21.6 / 21.7 / 21.9 — MC 1.21.6–1.21.8 and 1.21.9–1.21.10 are covered by the 21.8 and
 21.10 builds instead.
 
-The 26.1, 26.2 and 26.3 bands are quarantined builds with their own Gradle wrapper, JDK 25, and
-Loom (Gradle 9.4 + Loom 1.15.5 for 26.1/26.2, Gradle 9.6 + Loom 1.17.21 for 26.3), because Mojang
+The 26.1, 26.2, 26.3 and 26.4 bands are quarantined builds with their own Gradle wrapper, JDK 25, and
+Loom (Gradle 9.4 + Loom 1.15.5 for 26.1/26.2, Gradle 9.6 + Loom 1.17.21 for 26.3, Gradle 9.9 +
+Loom 1.20.2 for 26.4), because Mojang
 ships 26.x unobfuscated.
 
 | Minecraft | Loader | Fabric API (Fabric only) |
@@ -58,6 +59,7 @@ ships 26.x unobfuscated.
 | 26.1.2 | Fabric / NeoForge | 0.146.1+26.1.2 |
 | 26.2 | Fabric / NeoForge | 0.158.0+26.2 |
 | 26.3 | Fabric / NeoForge | 0.161.0+26.3 |
+| 26.4–26.4.1 | Fabric / NeoForge | 0.169.4+26.4 |
 
 Fabric builds need Fabric API at the listed version. NeoForge builds need nothing beyond NeoForge itself.
 

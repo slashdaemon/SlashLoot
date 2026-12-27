@@ -40,17 +40,18 @@ side-effect free and must never force-load a chunk.
 
 ## Build
 
-Java 21 for the 1.20.x–1.21.x bands (Java 17 target for Band A). Bands G, J and K (26.x) need JDK 25 via their own wrappers.
+Java 21 for the 1.20.x–1.21.x bands (Java 17 target for Band A). Bands G, J, K and L (26.x) need JDK 25 via their own wrappers.
 
 ```bash
 export JAVA_HOME="/c/Users/slash/AppData/Roaming/PrismLauncher/java/java-runtime-delta"
 export PATH="$JAVA_HOME/bin:$PATH"
-./gradlew buildAll                        # all 25 band/loader JARs → build/release/
+./gradlew buildAll                        # all 27 band/loader JARs → build/release/
 ./gradlew :versions:1.21.1-fabric:build   # single Fabric band
 ./gradlew :versions:1.21.1-neoforge:build # single NeoForge band
 ./gradlew build26                         # quarantined Band G (26.1.x, both loaders)
 ./gradlew build262                        # quarantined Band J (26.2.x, both loaders)
 ./gradlew build263                        # quarantined Band K (26.3.x, both loaders)
+./gradlew build264                        # quarantined Band L (26.4.x, both loaders)
 ```
 
 Verify Prism's JDK still aliases as `java-runtime-delta` (Prism rotates these — check `ls ~/AppData/Roaming/PrismLauncher/java/` if Gradle complains about the toolchain).
@@ -87,7 +88,9 @@ SlashLoot/
 │   ├── savedtype-string/       ≤1.21.11  SavedDataType(String, …)
 │   ├── savedtype-id/           ≥26.1     SavedDataType(Identifier, …)
 │   ├── open-player/            ≤1.21.8   Container#startOpen(Player)
-│   └── open-containeruser/     ≥1.21.9   Container#startOpen(ContainerUser)
+│   ├── open-containeruser/     ≥1.21.9   Container#startOpen(ContainerUser)
+│   ├── args-brigadier/         ≤26.3     Brigadier StringArgumentType as a command argument
+│   └── args-serializable/      ≥26.4     net.minecraft.commands.arguments.StringArgument
 ├── loader-fabric/              FabricBridge + entrypoint + fabric.mod.json
 ├── loader-neoforge/            NeoForgeBridge + @Mod entrypoint + neoforge.mods.toml
 │   └── variants/break-*/       NeoForge-only axis: BreakEvent moved at 26.1
@@ -99,7 +102,8 @@ SlashLoot/
     ├── <band>-<loader>/        build.gradle + gradle.properties only
     ├── 26.1.2/                 Band G — quarantined composite, band-fabric + band-neoforge
     ├── 26.2/                   Band J — same shape, forked from 26.1.2
-    └── 26.3/                   Band K — same shape, forked from 26.2 (Gradle 9.6, Loom 1.17)
+    ├── 26.3/                   Band K — same shape, forked from 26.2 (Gradle 9.6, Loom 1.17)
+    └── 26.4/                   Band L — same shape, forked from 26.3 (Gradle 9.9, Loom 1.20)
 ```
 
 `mc-src/` names no loader type. The single seam is `loader/LoaderBridge` — six hooks (use-block,
@@ -133,9 +137,9 @@ the same contract and the same reason strings, so the port is mechanical.
 
 ## Currently shipping
 
-25 JARs (13 Fabric + 11 NeoForge + 1 Forge), all via `./gradlew buildAll`. Artifacts are
-`slashloot-<ver>+mc<band>-<loader>.jar`. **Bumping the version means four files**: root
-`gradle.properties` and the three quarantined `versions/26.*/gradle.properties`.
+27 JARs (14 Fabric + 12 NeoForge + 1 Forge), all via `./gradlew buildAll`. Artifacts are
+`slashloot-<ver>+mc<band>-<loader>.jar`. **Bumping the version means five files**: root
+`gradle.properties` and the four quarantined `versions/26.*/gradle.properties`.
 
 **Forge 1.20.1 (`versions/1.20.1-forge/`), things that only bite on Forge:**
 
@@ -158,8 +162,8 @@ the same contract and the same reason strings, so the port is mechanical.
 - NeoForge 21.6, 21.7 and 21.9 have **no stable builds at all** — every published `21.6.x` /
   `21.9.x` is a `-beta` (checked against `maven.neoforged.net`). MC 1.21.6–1.21.8 ride the 21.8
   build, and 1.21.9–1.21.10 ride the 21.10 build.
-- `BETA_ONLY_BANDS` in the publish scripts forces a JAR built on a beta-only loader to `beta`. It is
-  empty now that NeoForge 26.3 has stable builds; re-add an entry when a new band starts on a beta.
+- `BETA_ONLY_BANDS` in the publish scripts forces a JAR built on a beta-only loader to `beta`. It
+  holds NeoForge 26.4 (every 26.4.x build is `-beta`); drop the entry once a stable build lands.
 - **1.21.5 is its own band on both loaders.** `SavedData.Factory` was removed at 1.21.5, not 1.21.6
   — the 1.21.4 JAR cannot run there, though 0.1.x advertised it for exactly that.
 
@@ -184,10 +188,13 @@ the same contract and the same reason strings, so the port is mechanical.
 | 26.1.2 (both) | F+N | 26.1.2 | identifier | moved | codec | id | containeruser |
 | 26.2 (both) | F+N | 26.2 | identifier | moved | codec | id | containeruser |
 | 26.3 (both) | F+N | 26.3 | identifier | moved | codec | id | containeruser |
+| 26.4 (both) | F+N | 26.4–26.4.1 | identifier | moved | codec | id | containeruser |
 
 Where each split lands: `getContainerLootTable` at **1.21.2**; `SavedDataType`+`Codec` at
 **1.21.5**; `startOpen(ContainerUser)` at **1.21.9**; `Identifier` + vehicle package move at
-**1.21.11**; `SavedDataType(Identifier)` at **26.1**. NeoForge adds one axis of its own:
+**1.21.11**; `SavedDataType(Identifier)` at **26.1**; command arguments must be Minecraft's own serializable
+types at **26.4** (`args`, set in the composer for bands B–H and in each 26.x composite's source list;
+a bare Brigadier type there stops the server loading, which only a boot catches). NeoForge adds one axis of its own:
 `BlockEvent.BreakEvent` became `event.level.block.BreakBlockEvent` at **26.1** (`nfbreak`).
 
 ## Adding a new band
@@ -215,7 +222,7 @@ widely-circulated matrices claim stable NeoForge exists for 21.6 / 21.9; it does
 gate with a 1.20.1 JAR that crashed at boot, chest boats that opened empty, and NeoForge listings
 for versions the JARs refused to load on.
 
-1. `./gradlew buildAll` collects 25 `<version>` JARs into `build/release/` (older versions stay in
+1. `./gradlew buildAll` collects 27 `<version>` JARs into `build/release/` (older versions stay in
    the folder too; the publish scripts filter by version).
 2. `python scripts/boot-matrix.py` boots every advertised (JAR, MC) pair, read from
    `BAND_GAME_VERSIONS`, and runs the headless sweep below on each. No client, no foreground needed.

@@ -56,7 +56,7 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-QUARANTINED = ["26.1.2", "26.2", "26.3"]
+QUARANTINED = ["26.1.2", "26.2", "26.3", "26.4"]
 WORLD = "smoke-world"
 PORT, RCON_PORT, RCON_PASSWORD = 25594, 25595, "slashtest"  # --port overrides; RCON is port + 1
 BOOT_TIMEOUT = 420
@@ -415,6 +415,9 @@ class Server:
     def start(self):
         if not (port_free(PORT) and port_free(RCON_PORT)):
             raise RuntimeError(f"ports {PORT}/{RCON_PORT} already in use - stop the other test server")
+        # The previous boot's log says "Done" and "RCON running" too, and its last write can land
+        # inside log_text's 1 s mtime slack when a re-boot follows at once (seen on Linux): drop it.
+        self.log.unlink(missing_ok=True)
         self.started_at = time.time()
         self.out = open(self.out_path, "w", encoding="utf-8", errors="replace")
         self.proc = subprocess.Popen(self.cmd, cwd=self.cwd, env=self.env, stdin=subprocess.DEVNULL,
@@ -504,6 +507,9 @@ class IntegratedClient(Server):
             [f"--args=--quickPlaySingleplayer {WORLD}"]
 
     def start(self):
+        # The previous boot's log says "Done" and "RCON running" too, and its last write can land
+        # inside log_text's 1 s mtime slack when a re-boot follows at once (seen on Linux): drop it.
+        self.log.unlink(missing_ok=True)
         self.started_at = time.time()
         self.out = open(self.out_path, "w", encoding="utf-8", errors="replace")
         self.proc = subprocess.Popen(self.cmd, cwd=self.cwd, env=self.env, stdin=subprocess.DEVNULL,

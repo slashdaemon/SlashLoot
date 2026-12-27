@@ -47,6 +47,7 @@ def shared = [
         "common/src/main/java",                            // SeedDeriver (pure Java, no MC types)
         "mc-src/src/main/java",                            // all loader- and version-neutral logic
         "compat/advancements-root/src/main/java",          // CriteriaTriggers package (moved at 26.2)
+        "compat/args-brigadier/src/main/java",             // Brigadier string argument (26.4 refuses it)
         "compat/ids-${variants.ids}/src/main/java",
         "compat/vehicle-${variants.vehicle}/src/main/java",
         "compat/store-${variants.store}/src/main/java",

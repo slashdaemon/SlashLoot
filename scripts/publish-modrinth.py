@@ -68,6 +68,7 @@ BAND_GAME_VERSIONS = {
     ("26.1.2",  "fabric"):   ["26.1.2"],
     ("26.2",    "fabric"):   ["26.2"],
     ("26.3",    "fabric"):   ["26.3"],
+    ("26.4",    "fabric"):   ["26.4", "26.4.1"],
 
     ("1.20.6",  "neoforge"): ["1.20.6"],
     ("1.21.1",  "neoforge"): ["1.21.1"],
@@ -80,6 +81,7 @@ BAND_GAME_VERSIONS = {
     ("26.1.2",  "neoforge"): ["26.1.2"],
     ("26.2",    "neoforge"): ["26.2"],
     ("26.3",    "neoforge"): ["26.3"],
+    ("26.4",    "neoforge"): ["26.4", "26.4.1"],
     # MinecraftForge: 1.20.1 only. Built against Forge 47.1.3, so the same file runs on NeoForge 1.20.1.
     ("1.20.1",  "forge"):    ["1.20.1"],
 }
@@ -92,7 +94,9 @@ def game_versions_for(band: str, loader: str) -> list[str]:
 
 # (band, loader) pairs built on a beta loader. These always publish as `beta`, whatever --type says,
 # so a stable release never advertises a JAR whose loader can still break underneath it.
-BETA_ONLY_BANDS: set[tuple[str, str]] = set()
+BETA_ONLY_BANDS: set[tuple[str, str]] = {
+    ("26.4", "neoforge"),  # NeoForge 26.4.x: every build is -beta (maven.neoforged.net, 2026-12-26)
+}
 
 
 def release_type_for(band: str, loader: str, requested: str) -> str:

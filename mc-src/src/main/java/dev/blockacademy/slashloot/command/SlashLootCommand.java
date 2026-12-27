@@ -1,9 +1,9 @@
 package dev.blockacademy.slashloot.command;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import dev.blockacademy.slashloot.compat.Args;
 import dev.blockacademy.slashloot.compat.Ids;
 import dev.blockacademy.slashloot.compat.Perms;
 import dev.blockacademy.slashloot.config.SlashLootConfig;
@@ -68,7 +68,7 @@ public final class SlashLootCommand {
                 .then(Commands.literal("import")
                         .then(Commands.literal("status").executes(SlashLootCommand::importStatus))
                         .then(Commands.literal("discard").executes(SlashLootCommand::importDiscard))
-                        .then(Commands.argument("path", StringArgumentType.string())
+                        .then(Commands.argument("path", Args.quotedString())
                                 .executes(c -> importScan(c, false))
                                 .then(Commands.literal("confirm").executes(c -> importScan(c, true))))));
     }
@@ -148,7 +148,7 @@ public final class SlashLootCommand {
 
     private static int importScan(CommandContext<CommandSourceStack> ctx, boolean confirm) {
         Path base = LootImport.serverDir();
-        Path dir = base.resolve(StringArgumentType.getString(ctx, "path")).normalize();
+        Path dir = base.resolve(Args.getString(ctx, "path")).normalize();
         if (!dir.startsWith(base) || !Files.isDirectory(dir)) {
             ctx.getSource().sendFailure(Component.literal(
                     "SlashLoot: not a directory inside the server folder: " + dir));

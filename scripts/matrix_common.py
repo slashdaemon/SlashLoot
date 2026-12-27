@@ -119,7 +119,9 @@ def fabric_api(mc):
 def neoforge_for_mc(mc):
     """Newest NeoForge for an MC version, stable preferred. None if the MC version has none."""
     if mc.startswith("26."):
-        prefix = mc + "."
+        # NeoForge's 26.x numbers are MC major.minor.patch + build: 26.4 -> 26.4.0.x, 26.4.1 -> 26.4.1.x.
+        parts = mc.split(".")
+        prefix = ".".join(parts + ["0"] * (3 - len(parts))) + "."
     else:
         parts = mc.split(".")
         prefix = f"{parts[1]}.{parts[2] if len(parts) > 2 else 0}."

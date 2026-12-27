@@ -23,6 +23,15 @@ All notable changes to SlashLoot. Dates are YYYY-MM-DD.
   Suspicious sand and gravel and item frames aren't carried over; the dry run counts them separately.
   `/slashloot import status` shows what is still waiting; `/slashloot import discard` drops it.
 - Minecraft 1.20.1 files (Fabric and Forge) are unchanged: 1.20.1 pots never hold loot.
+- **New: Minecraft 26.4 and 26.4.1**, on Fabric (needs Fabric API 0.169.4+26.4 or later) and
+  NeoForge. The NeoForge file is marked beta because NeoForge 26.4 itself has no stable release yet.
+- For builders: 26.4 is a new quarantined composite under `versions/26.4/` (Gradle 9.9.4, Loom
+  1.20.2, ModDevGradle 2.0.152, JDK 25), built by `./gradlew build264` and part of `buildAll`.
+  26.4 removed `Commands.LEVEL_GAMEMASTERS`; the `/slashloot` permission check on 1.21.11 and later
+  now builds its own `PermissionCheck` from `Permissions.COMMANDS_GAMEMASTER`.
+  26.4 also refuses bare Brigadier argument types when commands register, which stopped the server
+  loading; the `/slashloot import` path argument now goes through a new `args` compat seam
+  (`args-brigadier` up to 26.3, `args-serializable` from 26.4).
 
 ## 0.5.3 — 2026-11-01
 

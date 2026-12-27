@@ -45,11 +45,11 @@ That's it. Clients connect with an unmodified game — nothing to install on the
 
 ## Supported versions
 
-25 JARs — 13 Fabric, 11 NeoForge, 1 Forge — pick the one that matches your server's Minecraft version and loader.
+27 JARs — 14 Fabric, 12 NeoForge, 1 Forge — pick the one that matches your server's Minecraft version and loader.
 
 **Forge is 1.20.1 only.** The same Forge file also runs on NeoForge 1.20.1, so 1.20.1 NeoForge servers use it too. It needs nothing beyond the loader.
 
-NeoForge coverage differs slightly: no 1.20.5 line of its own, and no stable 21.6 / 21.7 / 21.9 builds, so MC 1.21.6-1.21.8 and 1.21.9-1.21.10 are covered by the 21.8 and 21.10 builds. The 26.1.2, 26.2 and 26.3 bands ship for both loaders.
+NeoForge coverage differs slightly: no 1.20.5 line of its own, and no stable 21.6 / 21.7 / 21.9 builds, so MC 1.21.6-1.21.8 and 1.21.9-1.21.10 are covered by the 21.8 and 21.10 builds. The 26.1.2, 26.2, 26.3 and 26.4 bands ship for both loaders. NeoForge 26.4 has no stable release yet, so the NeoForge 26.4 file is marked beta.
 
 | Minecraft | Fabric API |
 |---|---|
@@ -66,6 +66,7 @@ NeoForge coverage differs slightly: no 1.20.5 line of its own, and no stable 21.
 | 26.1.2 | 0.146.1+26.1.2 |
 | 26.2 | 0.158.0+26.2 |
 | 26.3 | 0.161.0+26.3 |
+| 26.4–26.4.1 | 0.169.4+26.4 |
 
 ## Configuration
 
