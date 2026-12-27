@@ -125,6 +125,20 @@ def all_bands():
     return bands
 
 
+# Bands whose Loom (1.20+) needs Gradle itself on JDK 25, not just the toolchain.
+GRADLE_ON_JDK25 = {"26.4"}
+
+
+def jdk25_home():
+    """$JAVA25_HOME, else Prism's java-runtime-epsilon, if it is a JDK 25; None otherwise."""
+    for home in (os.environ.get("JAVA25_HOME"),
+                 str(Path.home() / "AppData/Roaming/PrismLauncher/java/java-runtime-epsilon")):
+        rel = Path(home) / "release" if home else None
+        if rel and rel.exists() and 'JAVA_VERSION="25' in rel.read_text(errors="replace"):
+            return home
+    return None
+
+
 def band_layout(band):
     """(gradle working dir, runServer task, run dir) for a band."""
     ver, loader = band.rsplit("-", 1)
@@ -404,6 +418,8 @@ class Server:
         wrapper = self.cwd / ("gradlew.bat" if IS_WINDOWS else "gradlew")
         self.cmd = ([str(wrapper)] if not IS_WINDOWS else ["cmd", "/c", str(wrapper)]) + \
             [self.task, "--no-daemon", "--console=plain"]
+        if band.rsplit("-", 1)[0] in GRADLE_ON_JDK25:
+            java_home = jdk25_home() or java_home
         self.env = dict(os.environ, JAVA_HOME=java_home)
         self.env["PATH"] = str(Path(java_home) / "bin") + os.pathsep + self.env["PATH"]
         self.proc = None

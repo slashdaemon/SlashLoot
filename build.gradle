@@ -36,11 +36,24 @@ def isWindows = System.getProperty("os.name").toLowerCase(java.util.Locale.ROOT)
 // Quarantined Band G (MC 26.1.2). Lives in versions/26.1.2/ with its own Gradle 9.4
 // wrapper + Loom 1.15.5 + JDK 25 — incompatible with this composite's Loom 1.13.6
 // so we shell out rather than including it as a subproject.
-def quarantinedBand = { String taskName, String dir, String desc ->
+//
+// Loom 1.20+ (Band L, 26.4) refuses to run unless Gradle itself is on JDK 25, so those wrappers get
+// JAVA_HOME pointed at a JDK 25: $JAVA25_HOME, else Prism's java-runtime-epsilon.
+def jdk25Home = {
+    def candidates = [System.getenv("JAVA25_HOME"),
+                      "${System.getProperty('user.home')}/AppData/Roaming/PrismLauncher/java/java-runtime-epsilon"]
+    def home = candidates.find { it && new File(it, "release").text.contains('JAVA_VERSION="25') }
+    if (home == null) throw new GradleException("Band L needs a JDK 25: set JAVA25_HOME")
+    return home
+}
+def quarantinedBand = { String taskName, String dir, String desc, boolean gradleOnJdk25 = false ->
     tasks.register(taskName, Exec) {
         group = "build"
         description = desc
         workingDir = file("versions/${dir}")
+        if (gradleOnJdk25) {
+            doFirst { environment "JAVA_HOME", jdk25Home() }
+        }
         def wrapper = file("versions/${dir}/${isWindows ? 'gradlew.bat' : 'gradlew'}").absolutePath
         commandLine = isWindows
                 ? ["cmd", "/c", wrapper, "build", "--no-daemon"]
@@ -51,7 +64,7 @@ def quarantinedBand = { String taskName, String dir, String desc ->
 quarantinedBand("build26", "26.1.2", "Builds Band G (MC 26.1.x, both loaders) via its own quarantined wrapper.")
 quarantinedBand("build262", "26.2", "Builds Band J (MC 26.2.x, both loaders) via its own quarantined wrapper.")
 quarantinedBand("build263", "26.3", "Builds Band K (MC 26.3.x, both loaders) via its own quarantined wrapper.")
-quarantinedBand("build264", "26.4", "Builds Band L (MC 26.4.x, both loaders) via its own quarantined wrapper.")
+quarantinedBand("build264", "26.4", "Builds Band L (MC 26.4.x, both loaders) via its own quarantined wrapper.", true)
 
 // Bands built inside this composite. Band G is appended from the quarantine below.
 def fabricBands = [
